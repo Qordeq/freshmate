@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
+import { use, type ReactNode } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -14,6 +14,7 @@ import { fixed, fontSize, radius, size, useTheme } from '@/shared/theme';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
+import { SwipeGuard } from './swipeGuard';
 
 /** :active { transform: scale(.93) } */
 export function PressableScale({
@@ -41,12 +42,18 @@ export function PressableScale({
   /** checked / selected для чекбоксів і перемикачів (читачі екрана). */
   accessibilityState?: AccessibilityState;
 }) {
+  const swiping = use(SwipeGuard);
   return (
     <Pressable
       accessibilityState={accessibilityState}
       testID={testID}
       hitSlop={hitSlop}
-      onPress={onPress}
+      onPress={
+        onPress &&
+        (() => {
+          if (!swiping?.current) onPress();
+        })
+      }
       disabled={disabled}
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}

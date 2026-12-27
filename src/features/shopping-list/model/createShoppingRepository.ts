@@ -143,6 +143,25 @@ export function createShoppingRepository(db: SyncDb, deps: ShoppingRepositoryDep
       return write(ok, ok);
     },
 
+    /** «Повернути»: пункти знову в списку такими, як були до дії (і ті, що вже стерла синхронізація). */
+    restore(before: readonly ShoppingItem[]): void {
+      for (const i of before) {
+        const back = { done: i.done, deleted: false };
+        const found = db
+          .update(shoppingItems)
+          .set({ ...back, ...touched() })
+          .where(eq(shoppingItems.id, i.id))
+          .returning({ id: shoppingItems.id })
+          .all();
+        if (found.length === 0) {
+          db.insert(shoppingItems)
+            .values({ ...i, ...back, dirty: true, rev: i.rev + 1 })
+            .run();
+        }
+      }
+      if (before.length > 0) changed();
+    },
+
     /** «Очистити куплене» у відкритому холодильнику. */
     clearDone(): number {
       const n = db

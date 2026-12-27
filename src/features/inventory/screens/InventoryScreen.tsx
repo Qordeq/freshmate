@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { useActiveProducts, useProductView, type Zone } from '@/entities/product';
 import { fitShelf, useActiveFridgeId, useFridgeLayout, useShelves } from '@/entities/fridge';
@@ -28,6 +29,7 @@ import { DragOverlay, ShelfSection, type ShelfItem } from '../components/ShelfSe
 import { StatTile } from '../components/StatTile';
 import { useMoveProduct } from '../hooks/useMoveProduct';
 import { useShelfDrag } from '../hooks/useShelfDrag';
+import { useGrow, type CardRect } from '../model/growStore';
 import { useInventoryUi } from '../model/inventoryUiStore';
 
 const NEW_HIGHLIGHT_MS = 3500;
@@ -76,7 +78,15 @@ export function InventoryScreen() {
     return () => clearTimeout(tm);
   }, [newId, clearNew]);
 
-  const open = (id: string) => router.push({ pathname: '/product/[id]', params: { id } });
+  const reduce = useReducedMotion();
+  const grow = useGrow((s) => s.open);
+  const push = (id: string) => router.push({ pathname: '/product/[id]', params: { id } });
+  // З полиці картка розгортається в екран; з пошуку або з вимкненими анімаціями — одразу.
+  const open = (id: string, from?: CardRect) => {
+    const item = from && !reduce ? all.find((i) => i.product.id === id) : undefined;
+    if (item && from) grow({ id, rev: item.product.rev, rect: from, view: item.view }, () => push(id));
+    else push(id);
+  };
 
   // Полиці з розкладки відкритого холодильника; продукти з прибраних полиць — на найближчій.
   const shelves = zoneShelves[zone];
@@ -112,7 +122,7 @@ export function InventoryScreen() {
       </View>
 
       {searchOpen ? (
-        <InventorySearch items={all} onOpen={open} />
+        <InventorySearch items={all} onOpen={push} />
       ) : (
         <>
           <View style={styles.stats}>

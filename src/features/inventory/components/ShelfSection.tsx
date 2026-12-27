@@ -1,4 +1,4 @@
-import type { ComponentRef } from 'react';
+import { useRef, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
@@ -17,6 +17,7 @@ import { fixed, fontSize, radius, size, space, useTheme } from '@/shared/theme';
 import { AppText, Icon } from '@/shared/ui';
 
 import type { ShelfDrag } from '../hooks/useShelfDrag';
+import type { CardRect } from '../model/growStore';
 
 export type ShelfItem = { product: Product; view: ProductView; owner?: OwnerMark | null };
 
@@ -39,7 +40,7 @@ export function ShelfSection({
   newId: string | null;
   drag: ShelfDrag;
   sectionRef: (v: ComponentRef<typeof View> | null) => void;
-  onOpen: (id: string) => void;
+  onOpen: (id: string, from?: CardRect) => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -98,10 +99,18 @@ function DraggableCard({
   index: number;
   isNew: boolean;
   drag: ShelfDrag;
-  onOpen: (id: string) => void;
+  onOpen: (id: string, from?: CardRect) => void;
 }) {
   const { t } = useTranslation();
   const id = item.product.id;
+  const card = useRef<ComponentRef<typeof View>>(null);
+  // Де картка зараз на екрані: звідси вона розгорнеться в екран продукту.
+  const openFromHere = () => {
+    if (!card.current) return onOpen(id);
+    card.current.measureInWindow((x, y, width, height) =>
+      onOpen(id, width > 0 ? { x, y, width, height } : undefined),
+    );
+  };
   const { x, y, originX, originY, zones, hover, begin, end } = drag;
 
   const pan = usePanGesture({
@@ -128,7 +137,7 @@ function DraggableCard({
   const tap = useTapGesture({
     onActivate: () => {
       'worklet';
-      scheduleOnRN(onOpen, id);
+      scheduleOnRN(openFromHere);
     },
   });
   const gesture = useCompetingGestures(pan, tap);
@@ -139,6 +148,8 @@ function DraggableCard({
   return (
     <GestureDetector gesture={gesture}>
       <View
+        ref={card}
+        collapsable={false}
         accessible
         accessibilityRole="button"
         accessibilityLabel={`${v.name}, ${v.label}${ownerLabel}`}

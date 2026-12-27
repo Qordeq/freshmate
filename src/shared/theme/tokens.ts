@@ -292,6 +292,11 @@ export const motion = {
   scanLine: 2000,
   pop: 500,
   toast: 2200,
+  /** тост із кнопкою «Повернути»: трохи довше, щоб устигнути натиснути */
+  toastUndo: 3000,
+  /** картка на полиці розростається до екрана продукту, а потім розчиняється */
+  grow: 260,
+  growFade: 180,
   stagger: 60, // animation-delay i*.06s
   alertStagger: 80, // сповіщення: animation-delay i*.08s
 } as const;

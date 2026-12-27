@@ -67,4 +67,21 @@ describe('shoppingRepository', () => {
     expect(repo.clearDone()).toBe(1);
     expect(repo.list().map((i) => i.id)).toEqual([a.id]);
   });
+
+  it('«Повернути» після «Купив», «Видалити» й «Очистити куплене»', () => {
+    const repo = setup();
+    const a = repo.add('хліб')!;
+    repo.setDone(a.id, true);
+    repo.restore([a]);
+    expect(repo.list()).toMatchObject([{ id: a.id, done: false }]);
+    repo.remove(a.id);
+    repo.restore([a]);
+    expect(repo.list()).toHaveLength(1);
+    repo.setDone(a.id, true);
+    const bought = repo.list();
+    repo.clearDone();
+    expect(repo.list()).toEqual([]);
+    repo.restore(bought);
+    expect(repo.list()).toMatchObject([{ id: a.id, done: true, dirty: true }]);
+  });
 });

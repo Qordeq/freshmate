@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -21,16 +21,20 @@ import {
   type ProductView,
 } from '@/entities/product';
 import { fitShelf, useFridgeLayout } from '@/entities/fridge';
+import { useFinishProduct, type FinishStatus } from '@/features/finish-product';
 import { useToday } from '@/shared/lib';
-import { useTheme } from '@/shared/theme';
-import { EmptyState, HeaderRow, Icon, Loader, Screen, ScreenTitle } from '@/shared/ui';
+import { fontSize, size, useTheme } from '@/shared/theme';
+import { AppText, EmptyState, HeaderRow, Icon, Loader, Screen, ScreenTitle, SwipeRow } from '@/shared/ui';
 
 /**
  * «Сповіщення» (дизайн: isAlerts) — рішення 2: обчислюваний список своїх продуктів,
- * що прострочені або псуються протягом 3 днів; тап → екран продукту.
+ * що прострочені або псуються протягом 3 днів; тап → екран продукту,
+ * свайп вправо — «Використав», вліво — «Викинув».
  */
 export function AlertsScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { finish, sheet } = useFinishProduct();
   const today = useToday();
   const toView = useProductView();
   const { products, loaded } = useActiveProducts();
@@ -51,20 +55,39 @@ export function AlertsScreen() {
       ) : alerts.length === 0 ? (
         <EmptyState icon="leaf" title={t('alerts.empty')} />
       ) : (
-        <ScrollView
-          style={styles.sc}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}>
-          {alerts.map(({ product, view }, i) => (
-            <AlertRow key={product.id} product={product} view={view} index={i} />
-          ))}
-        </ScrollView>
+        <>
+          <View style={styles.hint}>
+            <Icon name="check" size={size.iconSmall} color={colors.tm} />
+            <AppText weight="semibold" size={fontSize.pill} color={colors.tm}>
+              {t('alerts.swipeHint')}
+            </AppText>
+          </View>
+          <ScrollView
+            style={styles.sc}
+            contentContainerStyle={styles.list}
+            showsVerticalScrollIndicator={false}>
+            {alerts.map(({ product, view }, i) => (
+              <AlertRow key={product.id} product={product} view={view} index={i} onFinish={finish} />
+            ))}
+          </ScrollView>
+        </>
       )}
+      {sheet}
     </Screen>
   );
 }
 
-function AlertRow({ product, view, index }: { product: Product; view: ProductView; index: number }) {
+function AlertRow({
+  product,
+  view,
+  index,
+  onFinish,
+}: {
+  product: Product;
+  view: ProductView;
+  index: number;
+  onFinish: (product: Product, status: FinishStatus) => boolean;
+}) {
   const { t } = useTranslation();
   const layout = useFridgeLayout();
   const d = view.days ?? 0;
@@ -77,15 +100,29 @@ function AlertRow({ product, view, index }: { product: Product; view: ProductVie
           ? t('alerts.expiresTomorrow', { name: product.name })
           : t('alerts.expiresIn', { name: product.name, count: d });
   return (
-    <ProductRow
-      view={view}
-      title={title}
-      subtitle={t(`shelves.${fitShelf(product.shelf, layout)}`)}
-      alert
-      index={index}
-      onPress={() => router.push({ pathname: '/product/[id]', params: { id: product.id } })}
-      testID={`alert-${product.id}`}
-    />
+    <SwipeRow
+      right={{
+        label: t('alerts.used'),
+        icon: 'check',
+        tone: 'ok',
+        onSwipe: () => onFinish(product, 'consumed'),
+      }}
+      left={{
+        label: t('alerts.discarded'),
+        icon: 'trash',
+        tone: 'er',
+        onSwipe: () => onFinish(product, 'discarded'),
+      }}>
+      <ProductRow
+        view={view}
+        title={title}
+        subtitle={t(`shelves.${fitShelf(product.shelf, layout)}`)}
+        alert
+        index={index}
+        onPress={() => router.push({ pathname: '/product/[id]', params: { id: product.id } })}
+        testID={`alert-${product.id}`}
+      />
+    </SwipeRow>
   );
 }
 
@@ -127,6 +164,7 @@ function SwingingBell() {
 }
 
 const styles = StyleSheet.create({
+  hint: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   sc: { flex: 1 },
   list: { gap: 8 },
 });
