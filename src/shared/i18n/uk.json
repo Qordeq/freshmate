@@ -546,7 +546,7 @@
     "inviteHint": "Друг сканує QR або вводить код у «Приєднатися». Код діє 7 днів.",
     "inviteOffline": "Код запрошення доступний лише з інтернетом",
     "share": "Поділитися",
-    "shareMessage": "Приєднуйся до холодильника «{{name}}» у FreeFridgie! Код: {{code}}\n{{link}}",
+    "shareMessage": "Приєднуйся до холодильника «{{name}}» у FreshMate! Код: {{code}}\n{{link}}",
     "members_one": "{{count}} учасник",
     "members_few": "{{count}} учасники",
     "members_many": "{{count}} учасників",

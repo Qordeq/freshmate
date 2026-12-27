@@ -19,7 +19,7 @@ const ISOLATION = {
 const PHONE_PAGE = `<!doctype html>
 <html lang="uk">
 <meta charset="utf-8">
-<title>FreeFridgie — телефон</title>
+<title>FreshMate — телефон</title>
 <style>
   body { margin: 0; height: 100vh; display: grid; place-items: center; background: #1b222b; overflow: hidden; }
   iframe {
@@ -27,7 +27,7 @@ const PHONE_PAGE = `<!doctype html>
     box-shadow: 0 0 0 2px #3a4450, 0 30px 80px rgba(0, 0, 0, .6); zoom: var(--fit, 1);
   }
 </style>
-<iframe src="/" title="FreeFridgie" allow="camera; cross-origin-isolated; clipboard-read; clipboard-write"></iframe>
+<iframe src="/" title="FreshMate" allow="camera; cross-origin-isolated; clipboard-read; clipboard-write"></iframe>
 <script>
   const fit = () => document.body.style.setProperty('--fit', Math.min(1, innerHeight / 900));
   addEventListener('resize', fit);
@@ -115,6 +115,6 @@ proxy.listen(PORT, HOST, async () => {
     expo.on('exit', (code) => process.exit(code ?? 0));
     while (!(await isExpoUp())) await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  console.log(`\nFreeFridgie у рамці телефона: ${PHONE_URL}\n`);
+  console.log(`\nFreshMate у рамці телефона: ${PHONE_URL}\n`);
   openBrowser();
 });

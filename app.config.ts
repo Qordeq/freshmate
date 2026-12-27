@@ -20,7 +20,7 @@ function withSmallApk(config: ExpoConfig): ExpoConfig {
 }
 
 const config: ExpoConfig = {
-  name: 'FreeFridgie',
+  name: 'FreshMate',
   slug: 'freefridgie',
   version: '1.1.1',
   orientation: 'portrait',
