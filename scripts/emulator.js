@@ -59,14 +59,14 @@ async function main() {
   if (!installed || reinstall) {
     if (!fs.existsSync(APK))
       stop(`Немає файлу ${APK}. Зберіть APK для емулятора: npx eas-cli build -p android --profile emulator`);
-    console.log('Встановлюю FreeFridgie…');
+    console.log('Встановлюю FreshMate…');
     const result = adb('-s', serial, 'install', '-r', APK);
     if (result.status !== 0) stop(`Не вдалося встановити APK:\n${result.stdout}${result.stderr}`);
   }
 
   const start = ['shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1'];
-  if (adb('-s', serial, ...start).status !== 0) stop('Не вдалося відкрити FreeFridgie.');
-  console.log('Готово: FreeFridgie відкрито у віртуальному телефоні.');
+  if (adb('-s', serial, ...start).status !== 0) stop('Не вдалося відкрити FreshMate.');
+  console.log('Готово: FreshMate відкрито у віртуальному телефоні.');
   process.exit(0);
 }
 

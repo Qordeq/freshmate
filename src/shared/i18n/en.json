@@ -526,7 +526,7 @@
     "inviteHint": "A friend scans the QR or enters the code under “Join”. The code is valid for 7 days.",
     "inviteOffline": "Invite code needs an internet connection",
     "share": "Share",
-    "shareMessage": "Join the “{{name}}” fridge in FreeFridgie! Code: {{code}}\n{{link}}",
+    "shareMessage": "Join the “{{name}}” fridge in FreshMate! Code: {{code}}\n{{link}}",
     "members_one": "{{count}} member",
     "members_other": "{{count}} members",
     "you": "(you)",
