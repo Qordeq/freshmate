@@ -6,12 +6,12 @@
 
 ## 📲 Завантажити додаток (Android)
 
-**[⬇️ Завантажити FreeFridgie.apk](https://github.com/Qordeq/freshmate/releases/latest/download/FreeFridgie.apk)**
+**[⬇️ Завантажити FreshMate.apk](https://github.com/Qordeq/freshmate/releases/latest/download/FreshMate.apk)**
 
 Посилання постійне й завжди веде на останню версію:
-`https://github.com/Qordeq/freshmate/releases/latest/download/FreeFridgie.apk`
+`https://github.com/Qordeq/freshmate/releases/latest/download/FreshMate.apk`
 
-1. Відкрийте посилання на Android-телефоні (Android 7+) — завантажиться `FreeFridgie.apk`.
+1. Відкрийте посилання на Android-телефоні (Android 7+) — завантажиться `FreshMate.apk`.
 2. Відкрийте файл і дозвольте браузеру «встановлювати невідомі додатки».
 3. Натисніть «Встановити». Якщо Play Protect попередить — «Більше» → «Усе одно встановити».
 
