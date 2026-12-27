@@ -6,7 +6,7 @@
 - **Без Mac зібрати й поставити застосунок на iPhone можна лише через EAS (хмарна збірка Expo)**,
   а для встановлення на реальний iPhone Apple вимагає **Apple Developer Program — $99 на рік**.
   Безкоштовного шляху з Windows немає.
-- Безкоштовна альтернатива для перевірки — будь-який Android-телефон або емулятор Android (APK, див. README).
+- Безкоштовна альтернатива для перевірки — будь-який Android-телефон або емулятор Android (APK, див. `docs/ANDROID.md`).
 
 ## Що потрібно
 
@@ -92,7 +92,7 @@ npx eas-cli build --platform ios --profile development
 Збірка розробки працює лише разом із запущеним `npx expo start`. Щоб застосунок працював сам по собі:
 
 1. Додайте публічні змінні для середовища `preview`
-   (`npx eas-cli env:create --environment preview …` — див. README, крок 3.3).
+   (`npx eas-cli env:create --environment preview …` — див. `docs/ANDROID.md`, варіант A).
 2. ```powershell
    npx eas-cli build --platform ios --profile preview
    ```
