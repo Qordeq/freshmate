@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -11,6 +11,7 @@ import {
   type Shelf,
 } from '@/entities/product';
 import { fitShelf, useFridgeLayout, useShelves } from '@/entities/fridge';
+import { useFinishProduct } from '@/features/finish-product';
 import { useToday } from '@/shared/lib';
 import { fontSize, lineHeight, radius, size, useTheme } from '@/shared/theme';
 import {
@@ -35,6 +36,7 @@ import { AdvicePanel } from '../components/AdvicePanel';
 import { TrashSheet } from '../components/TrashSheet';
 import { useMoveProduct } from '../hooks/useMoveProduct';
 import { useTyping } from '../hooks/useTyping';
+import { useGrow } from '../model/growStore';
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -85,23 +87,32 @@ function ProductDetail({ product }: { product: Product }) {
   const typed = useTyping(tipTexts);
 
   const repo = getProductRepository();
-  const finish = (message: string) => {
-    toast(message);
+  // «Назад» будь-яким способом (кнопка, жест) — картка згортається на своє місце на полиці.
+  const { close, forget } = useGrow.getState();
+  const rev = useRef(product.rev);
+  useEffect(() => {
+    rev.current = product.rev;
+  }, [product.rev]);
+  useEffect(() => () => close(product.id, rev.current), [close, product.id]);
+  const leave = () => {
+    forget();
     goBack();
   };
-  const used = () => {
-    repo.markConsumed(product.id);
-    finish(t('product.usedToast', { name: view.name }));
-  };
+
+  const { finish, sheet } = useFinishProduct(leave);
+  const used = () => finish(product, 'consumed');
   const discard = () => {
     setTrashOpen(false);
-    repo.markDiscarded(product.id);
-    finish(t('product.discardedToast', { name: view.name }));
+    finish(product, 'discarded');
   };
   const remove = () => {
     setTrashOpen(false);
     repo.remove(product.id);
-    finish(t('product.removedToast', { name: view.name }));
+    toast(t('product.removedToast', { name: view.name }), {
+      icon: 'trash',
+      undo: () => repo.restore([product]),
+    });
+    leave();
   };
   const edit = () => router.push({ pathname: '/product/edit/[id]', params: { id: product.id } });
 
@@ -133,6 +144,9 @@ function ProductDetail({ product }: { product: Product }) {
       <View style={styles.hs}>
         {view.label ? <Pill tone={tone} solid icon={icon} label={view.label} /> : null}
         <Chip glass icon={product.zone === 'freezer' ? 'snow' : 'fridge'} label={shelfName} />
+        {product.quantity > 1 ? (
+          <Chip glass icon="box" label={`${product.quantity} ${t('review.pcs')}`} />
+        ) : null}
       </View>
 
       <Glass style={styles.tips}>
@@ -162,7 +176,10 @@ function ProductDetail({ product }: { product: Product }) {
         <Button
           label={t('product.recipes')}
           icon="chef"
-          onPress={() => router.navigate({ pathname: '/recipes', params: { focus: product.id } })}
+          onPress={() => {
+            forget();
+            router.navigate({ pathname: '/recipes', params: { focus: product.id } });
+          }}
         />
         <Button label={t('product.used')} icon="check" ghost onPress={used} testID="product-used" />
       </View>
@@ -173,6 +190,7 @@ function ProductDetail({ product }: { product: Product }) {
         onDiscard={discard}
         onRemove={remove}
       />
+      {sheet}
       {mover.advice ? (
         <AdvicePanel advice={mover.advice} onAccept={mover.accept} onDismiss={mover.dismiss} />
       ) : null}

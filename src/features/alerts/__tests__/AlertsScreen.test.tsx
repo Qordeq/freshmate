@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { Product } from '@/entities/product';
@@ -60,7 +61,9 @@ const renderScreen = () =>
         insets: { top: 0, left: 0, right: 0, bottom: 0 },
       }}>
       <ThemeProvider name="chrome">
-        <AlertsScreen />
+        <GestureHandlerRootView>
+          <AlertsScreen />
+        </GestureHandlerRootView>
       </ThemeProvider>
     </SafeAreaProvider>,
   );

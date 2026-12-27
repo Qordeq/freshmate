@@ -169,4 +169,52 @@ describe('productRepository', () => {
     expect([...p.name]).toHaveLength(80);
     expect(p.name.endsWith('я🧀')).toBe(true);
   });
+
+  it('використати частину: решта лишається з тим самим терміном; усі — продукт закрито', () => {
+    const { repo } = setup();
+    const p = repo.add({ name: 'Йогурт', expiresOn: '2026-12-09', quantity: 3 });
+    expect(repo.take(p.id, 1, 'consumed')).toBe(2);
+    expect(repo.getById(p.id)).toMatchObject({
+      quantity: 2,
+      status: 'active',
+      expiresOn: '2026-12-09',
+      dirty: true,
+    });
+    expect(repo.take(p.id, 0, 'consumed')).toBe(2);
+    expect(repo.take(p.id, 2, 'discarded')).toBe(0);
+    expect(repo.getById(p.id)?.status).toBe('discarded');
+    expect(repo.take(p.id, 1, 'consumed')).toBe(0);
+    expect(repo.getById(p.id)?.status).toBe('discarded');
+  });
+
+  it('«Повернути» після «Використано», частини й «Видалити»', () => {
+    const { repo } = setup();
+    const p = repo.add({ name: 'Йогурт', expiresOn: '2026-12-09', quantity: 3 });
+    const same = { quantity: 3, status: 'active', closedAt: null, deleted: false, dirty: true };
+    repo.take(p.id, 1, 'consumed');
+    repo.restore([p]);
+    expect(repo.getById(p.id)).toMatchObject(same);
+    repo.take(p.id, 3, 'consumed');
+    repo.restore([p]);
+    expect(repo.getById(p.id)).toMatchObject(same);
+    repo.remove(p.id);
+    expect(repo.getById(p.id)).toBeNull();
+    repo.restore([p]);
+    expect(repo.getById(p.id)).toMatchObject(same);
+    expect(repo.listActive()).toHaveLength(1);
+  });
+
+  it('«Повернути» працює, навіть якщо синхронізація вже стерла видалений рядок', () => {
+    const { db, repo } = setup();
+    const p = repo.add({ name: 'Сир', expiresOn: '2026-12-09' });
+    repo.remove(p.id);
+    db.delete(products).run();
+    repo.restore([p]);
+    expect(repo.getById(p.id)).toMatchObject({
+      name: 'Сир',
+      status: 'active',
+      dirty: true,
+      addedAt: p.addedAt,
+    });
+  });
 });

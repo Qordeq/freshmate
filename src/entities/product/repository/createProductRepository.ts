@@ -179,6 +179,49 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
     markDiscarded: (id: string): number => close([id], 'discarded'),
 
     /**
+     * Використати / викинути кілька штук: решта лишається на полиці з тим самим терміном.
+     * Повертає, скільки лишилося (0 — продукт закрито повністю).
+     */
+    take(id: string, count: number, status: 'consumed' | 'discarded'): number {
+      const current = getById(id);
+      if (!current || current.status !== 'active') return 0;
+      if (count < 1) return current.quantity;
+      const left = current.quantity - count;
+      if (left < QUANTITY_MIN) {
+        close([id], status);
+        return 0;
+      }
+      db.update(products)
+        .set({ quantity: left, ...touched() })
+        .where(byId(id))
+        .run();
+      changed();
+      return left;
+    },
+
+    /**
+     * «Повернути»: продукти знову активні з кількістю, яка була до дії. Видалений рядок синхронізація
+     * могла вже стерти локально — тоді вставляємо його знову (сервер прийме той самий id).
+     */
+    restore(before: readonly Product[]): void {
+      for (const p of before) {
+        const back = { status: 'active' as const, closedAt: null, deleted: false, quantity: p.quantity };
+        const found = db
+          .update(products)
+          .set({ ...back, ...touched() })
+          .where(eq(products.id, p.id))
+          .returning({ id: products.id })
+          .all();
+        if (found.length === 0) {
+          db.insert(products)
+            .values({ ...p, ...back, dirty: true, rev: p.rev + 1 })
+            .run();
+        }
+      }
+      if (before.length > 0) changed();
+    },
+
+    /**
      * «Видалити (додано помилково)» — без сліду в історії. М'яке видалення: рядок зникає зі списків
      * одразу, а остаточно стирається після того, як про видалення дізнався сервер.
      */

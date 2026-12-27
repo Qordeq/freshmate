@@ -65,8 +65,10 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
 
   const cooked = (ids: string[]) => {
     setCooking(false);
-    const n = getProductRepository().markConsumed(ids);
-    toast(t('recipe.cookedToast', { count: n }), { icon: 'check' });
+    const repo = getProductRepository();
+    const before = products.filter((p) => ids.includes(p.id));
+    const n = repo.markConsumed(ids);
+    toast(t('recipe.cookedToast', { count: n }), { icon: 'check', undo: () => repo.restore(before) });
     goBack();
   };
 

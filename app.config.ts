@@ -8,6 +8,8 @@ const ANDROID_SIZE: Record<string, string> = {
   reactNativeArchitectures: process.env.ANDROID_ARCH ?? 'arm64-v8a',
   'expo.gif.enabled': 'false',
   'expo.webp.enabled': 'false',
+  // Бібліотеки в APK стиснуті: файл майже вдвічі менший, а розпаковуються вони під час встановлення.
+  'expo.useLegacyPackaging': 'true',
 };
 
 function withSmallApk(config: ExpoConfig): ExpoConfig {
@@ -22,7 +24,7 @@ function withSmallApk(config: ExpoConfig): ExpoConfig {
 const config: ExpoConfig = {
   name: 'FreshMate',
   slug: 'freefridgie',
-  version: '1.1.1',
+  version: '1.2.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'freefridgie',
@@ -59,7 +61,8 @@ const config: ExpoConfig = {
         },
       },
     ],
-    'expo-localization',
+    // Тексти бібліотек лише двома мовами застосунку (решта ~70 мов — зайва вага).
+    ['expo-localization', { supportedLocales: { android: ['uk', 'en'] } }],
     // Вхід через Google: сторінка Google відкривається в системному браузері (OAuth + PKCE).
     'expo-web-browser',
     // Камера лише для фото упаковки й штрихкоду: без мікрофона.

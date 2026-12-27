@@ -1,13 +1,21 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { initI18n } from '@/shared/i18n';
 import { ThemeProvider } from '@/shared/theme';
+import { useToastStore } from '@/shared/ui';
 
 import type { ShoppingItem } from '../model/createShoppingRepository';
 import { ShoppingScreen } from '../screens/ShoppingScreen';
 
-const mockRepo = { add: jest.fn(), setDone: jest.fn(), remove: jest.fn(), clearDone: jest.fn() };
+const mockRepo = {
+  add: jest.fn(),
+  setDone: jest.fn(),
+  remove: jest.fn(),
+  clearDone: jest.fn(),
+  restore: jest.fn(),
+};
 let mockItems: ShoppingItem[] = [];
 
 jest.mock('../model/shoppingRepository', () => ({ getShoppingRepository: () => mockRepo }));
@@ -46,7 +54,9 @@ const renderScreen = () =>
         insets: { top: 0, left: 0, right: 0, bottom: 0 },
       }}>
       <ThemeProvider name="chrome">
-        <ShoppingScreen />
+        <GestureHandlerRootView>
+          <ShoppingScreen />
+        </GestureHandlerRootView>
       </ThemeProvider>
     </SafeAreaProvider>,
   );
@@ -81,7 +91,12 @@ describe('ShoppingScreen', () => {
     expect(mockRepo.setDone).toHaveBeenCalledWith('2', false);
     await fireEvent.press(screen.getByTestId('shopping-remove-Хліб'));
     expect(mockRepo.remove).toHaveBeenCalledWith('1');
+    // «Повернути» в тості
+    useToastStore.getState().undo?.();
+    expect(mockRepo.restore).toHaveBeenLastCalledWith([mockItems[0]]);
     await fireEvent.press(screen.getByTestId('shopping-clear'));
     expect(mockRepo.clearDone).toHaveBeenCalled();
+    useToastStore.getState().undo?.();
+    expect(mockRepo.restore).toHaveBeenLastCalledWith([mockItems[1]]);
   });
 });

@@ -33,3 +33,4 @@ export {
 export { FilterChips, SearchField } from './inputs';
 export { ToastHost, toast, useToastStore } from './Toast';
 export { Sheet } from './Sheet';
+export { SwipeRow, type SwipeAction } from './SwipeRow';

@@ -4,7 +4,7 @@ import { parse } from 'date-fns/parse';
 import { isValid } from 'date-fns/isValid';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { parseIsoDate, toIsoDate } from '@/shared/lib';
 import { fonts, fontSize, useTheme } from '@/shared/theme';
@@ -26,6 +26,9 @@ export function DateValue({
   onChange,
   label,
   autoOpen,
+  placeholder,
+  style,
+  color,
   testID,
 }: {
   value: string | null;
@@ -33,6 +36,11 @@ export function DateValue({
   label: string;
   /** Відкрити вибір дати одразу (дату не розпізнано — SPEC §7.3 «барабан»). */
   autoOpen?: boolean;
+  /** Текст, поки дати немає (за замовчуванням «Оберіть дату»). */
+  placeholder?: string;
+  /** Вигляд чипа (рамка, фон) і колір тексту — для «Покласти в холодильник». */
+  style?: StyleProp<ViewStyle>;
+  color?: string;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -59,7 +67,7 @@ export function DateValue({
   const shown = formatShowDate(value);
 
   if (Platform.OS === 'web') {
-    return (
+    const input = (
       <WebDateInput
         value={value}
         onChange={onChange}
@@ -67,6 +75,7 @@ export function DateValue({
         testID={testID}
       />
     );
+    return style ? <View style={style}>{input}</View> : input;
   }
 
   const open = () => {
@@ -89,10 +98,14 @@ export function DateValue({
     <>
       <PressableScale
         onPress={open}
+        style={style}
         accessibilityLabel={`${label}: ${shown ?? t('manual.pickDate')}`}
         testID={testID}>
-        <AppText weight="bold" color={shown ? colors.t : colors.tm}>
-          {shown ?? t('manual.pickDate')}
+        <AppText
+          weight="bold"
+          size={style ? fontSize.muted : undefined}
+          color={color ?? (shown ? colors.t : colors.tm)}>
+          {shown ?? placeholder ?? t('manual.pickDate')}
         </AppText>
       </PressableScale>
       {Platform.OS === 'ios' ? (

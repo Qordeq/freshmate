@@ -174,7 +174,10 @@
     "expiresTomorrow": "{{name}}: expires tomorrow",
     "expiresIn_one": "{{name}}: expires in {{count}} day",
     "expiresIn_other": "{{name}}: expires in {{count}} days",
-    "empty": "All fresh — nothing is expiring"
+    "empty": "All fresh — nothing is expiring",
+    "swipeHint": "Swipe right if used, left if thrown away",
+    "used": "Used",
+    "discarded": "Threw away"
   },
   "owners": {
     "me": "Me",
@@ -453,7 +456,12 @@
     "save": "Save",
     "delete": "Delete",
     "removed": "Removed: {{name}}",
-    "addedBy": "Added by {{name}}"
+    "addedBy": "Added by {{name}}",
+    "swipeBuy": "Bought",
+    "swipeUnbuy": "Not bought",
+    "boughtToast": "Bought: {{name}}",
+    "cleared": "Bought items cleared",
+    "toFridge": "Put in the fridge"
   },
   "auth": {
     "back": "Back",
@@ -556,5 +564,30 @@
     "drawers": "Freezer drawers",
     "layoutHint": "All members see this layout. Food from a removed shelf shows on the nearest one.",
     "settings": "Fridge settings"
+  },
+  "toast": {
+    "undo": "Undo"
+  },
+  "finish": {
+    "usedTitle": "How many did you use?",
+    "discardedTitle": "How many did you throw away?",
+    "less": "Less",
+    "more": "More",
+    "left": "Left: {{count}} pcs",
+    "all": "All {{count}}",
+    "done": "Done",
+    "usedPart": "{{name}}: used {{count}}, {{left}} left",
+    "discardedPart": "{{name}}: thrown away {{count}}, {{left}} left"
+  },
+  "stock": {
+    "title": "When does it expire?",
+    "hint": "Untick anything that is not food: it will just leave the list.",
+    "days3": "3 days",
+    "week": "A week",
+    "date": "Date",
+    "put": "Put in",
+    "clear": "Clear",
+    "cancel": "Cancel",
+    "added": "In the fridge: +{{count}}"
   }
 }

@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useSync } from '@/features/account';
+import { GrowHost } from '@/features/inventory';
 import { NotificationsHost } from '@/features/notifications';
 import { useSettingsStore } from '@/features/settings';
 import { useDatabase } from '@/services/db';
@@ -91,6 +92,7 @@ export default function RootLayout() {
                     <Stack.Screen name="join" />
                     <Stack.Screen name="fridge/[id]" />
                   </Stack>
+                  <GrowHost />
                   <NotificationsHost />
                 </>
               )}
